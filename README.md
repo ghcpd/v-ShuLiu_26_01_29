@@ -1,12 +1,42 @@
-## Maintenance demo project
+# Maintenance demo project
 
-This is a small Python project used to practice typical maintenance tasks:
+## Overview
+A small Python project to practice maintenance tasks:
+- Keep dependencies tidy and pinned.
+- Refactor a slightly messy core function without changing behaviour.
+- Improve test coverage, including fallback/error paths and self-checks.
+- Provide a simple CI-style smoke check.
 
-- Keeping dependencies tidy and up to date.
-- Refactoring a slightly messy function without changing behaviour.
-- Improving test coverage, especially for fallback and error-handling paths.
-- Wiring a simple CI-style smoke check that runs the test suite.
+## Prerequisites
+- Python 3.10+
 
-The detailed task instructions for the model will be provided separately as
-natural-language prompts; treat this directory as a normal project living in
-the current folder.
+## Setup
+```bash
+python -m venv .venv
+# Windows
+.\.venv\Scripts\pip install -r requirements.txt
+# Unix
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Running tests
+```bash
+.\.venv\Scripts\python -m pytest  # Windows
+# or
+python -m pytest                    # when .venv is activated
+```
+
+## CI smoke check
+```bash
+.\.venv\Scripts\python scripts/ci_smoke_check.py
+```
+- Logs are written to `logs/ci_smoke_check.log`.
+- Exits with code 0 on success.
+
+## Key artefacts
+- `dependency_report.json` — summary of dependency updates.
+- `scripts/ci_smoke_check.py` — CI-style smoke check runner.
+- `src/app/service.py` — refactored core function (`FileStorage.process_items`).
+- `tests/test_self_check.py` — self-checks for environment and behaviour.
+- `tests/test_service_fallback.py` — fallback/error path coverage.
