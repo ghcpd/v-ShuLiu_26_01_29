@@ -12,13 +12,49 @@ class StorageBackend(Protocol):
         ...
 
 
+def _is_valid_item(value: str) -> bool:
+    """Check if an item value is valid (non-empty and not a comment).
+    
+    Args:
+        value: The item value to validate (already stripped).
+    
+    Returns:
+        True if the item should be included in the result.
+    """
+    if not value:
+        return False
+    if value.startswith("#"):
+        return False
+    return True
+
+
+def _normalize_items(raw_items: Optional[List[str]]) -> List[str]:
+    """Normalize a list of raw items by stripping, filtering, and sorting.
+    
+    Args:
+        raw_items: List of raw item strings that may contain None, whitespace, or comments.
+    
+    Returns:
+        Sorted list of valid, normalized items.
+    """
+    normalized: List[str] = []
+    
+    for raw in raw_items or []:
+        if raw is None:
+            continue
+        value = str(raw).strip()
+        if _is_valid_item(value):
+            normalized.append(value)
+    
+    return sorted(normalized)
+
+
 @dataclass
 class FileStorage:
-    """Very small, slightly messy storage implementation used as a demo.
+    """Storage implementation for loading and processing items.
 
-    In the baseline implementation this class is intentionally a bit clumsy
-    (repeated checks, inlined logic). It is a good candidate for refactoring
-    without changing behaviour.
+    Refactored for clarity with extracted helper functions for validation
+    and normalization. All business logic remains unchanged.
     """
 
     primary: StorageBackend
@@ -27,33 +63,22 @@ class FileStorage:
         """Load items from the primary backend and apply simple processing.
 
         If ``use_fallback_on_error`` is True and the primary backend raises
-        an exception, a fallback path is used instead. The baseline tests only
-        cover the normal path; your future tests should also cover the
-        fallback/error-handling path.
+        an exception, a fallback path is used instead.
+        
+        Args:
+            use_fallback_on_error: Whether to use fallback items on error.
+        
+        Returns:
+            Sorted list of normalized, valid items.
         """
-
         items: Optional[List[str]] = None
+        
         try:
             items = self.primary.load_items()
         except Exception:
             if not use_fallback_on_error:
                 raise
-            # Fallback path – currently untested in the baseline.
+            # Fallback path when primary backend fails
             items = self.primary.load_fallback_items()
 
-        # A slightly "tech-debt" style post-processing: duplicated stripping
-        # and filtering logic that could be cleaned up.
-        normalized: List[str] = []
-        for raw in items or []:
-            if raw is None:
-                continue
-            value = str(raw).strip()
-            if not value:
-                continue
-            # Duplicate rule: avoid values that start with "#" (comments)
-            if value.startswith("#"):
-                continue
-            normalized.append(value)
-
-        # Business rule: ensure the result is always sorted for stability
-        return sorted(normalized)
+        return _normalize_items(items)
