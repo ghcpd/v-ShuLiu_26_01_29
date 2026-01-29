@@ -1,11 +1,2 @@
-# Baseline dependencies for this small maintenance project
-
-# A deliberately slightly old version, so that an upgrade or pin change
-# can be justified by the model under test.
-requests==2.28.1
-
-# Common testing tools; versions can be adjusted by the model.
-pytest==7.4.0
-
-# This one is intentionally left unpinned to encourage pinning/cleanup.
-colorama
+pytest==8.3.4
+colorama==0.4.6

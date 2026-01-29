@@ -1,0 +1,20 @@
+[
+  {
+    "package": "requests",
+    "original_version": "2.28.1",
+    "updated_version": null,
+    "reason": "Removed: not imported/used anywhere in src/ or tests/."
+  },
+  {
+    "package": "pytest",
+    "original_version": "7.4.0",
+    "updated_version": "8.3.4",
+    "reason": "Upgraded to a modern pytest version compatible with current Python versions and to keep tooling current."
+  },
+  {
+    "package": "colorama",
+    "original_version": "unpinned",
+    "updated_version": "0.4.6",
+    "reason": "Pinned for reproducible installs."
+  }
+]
