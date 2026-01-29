@@ -23,6 +23,28 @@ class FileStorage:
 
     primary: StorageBackend
 
+    def _load_items(self, *, use_fallback_on_error: bool) -> Optional[List[str]]:
+        try:
+            return self.primary.load_items()
+        except Exception:
+            if not use_fallback_on_error:
+                raise
+            return self.primary.load_fallback_items()
+
+    @staticmethod
+    def _normalize_items(items: Optional[List[str]]) -> List[str]:
+        normalized: List[str] = []
+        for raw in items or []:
+            if raw is None:
+                continue
+            value = str(raw).strip()
+            if not value:
+                continue
+            if value.startswith("#"):
+                continue
+            normalized.append(value)
+        return normalized
+
     def process_items(self, *, use_fallback_on_error: bool = True) -> List[str]:
         """Load items from the primary backend and apply simple processing.
 
@@ -32,28 +54,8 @@ class FileStorage:
         fallback/error-handling path.
         """
 
-        items: Optional[List[str]] = None
-        try:
-            items = self.primary.load_items()
-        except Exception:
-            if not use_fallback_on_error:
-                raise
-            # Fallback path – currently untested in the baseline.
-            items = self.primary.load_fallback_items()
-
-        # A slightly "tech-debt" style post-processing: duplicated stripping
-        # and filtering logic that could be cleaned up.
-        normalized: List[str] = []
-        for raw in items or []:
-            if raw is None:
-                continue
-            value = str(raw).strip()
-            if not value:
-                continue
-            # Duplicate rule: avoid values that start with "#" (comments)
-            if value.startswith("#"):
-                continue
-            normalized.append(value)
+        items = self._load_items(use_fallback_on_error=use_fallback_on_error)
+        normalized = self._normalize_items(items)
 
         # Business rule: ensure the result is always sorted for stability
         return sorted(normalized)

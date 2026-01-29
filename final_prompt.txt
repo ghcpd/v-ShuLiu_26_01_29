@@ -1,0 +1,134 @@
+1. Role & Objective
+You are an AI assistant acting as a maintenance engineer working in a small Python project located in the current working directory. Your objective is, in a single execution, to fully maintain and improve the project so that it becomes stable, fully tested, and behaviour‑preserving. You must:
+- Clean up and pin dependencies.
+- Improve a CI-style smoke check script.
+- Refactor a slightly messy core function while keeping its public behaviour unchanged.
+- Improve test coverage, including adding at least one self-check test.
+
+2. Inputs & Context
+- Project root: the current working directory.
+- Existing files and folders may include (but are not limited to):
+  - requirements.txt
+  - README.md
+  - scripts/ (e.g., scripts/ci_smoke_check.py)
+  - src/ (e.g., a service module containing a core function that loads and processes items, with a fallback path on error)
+  - tests/ (with baseline tests, but not necessarily covering fallback/error paths)
+- You have full access to the filesystem and terminal in this environment and must run real commands such as `python`, `pip`, `pytest`, and `python -m unittest`.
+- Python 3.10+ is expected to be available.
+
+3. Step-by-Step Instructions
+3.1 Virtual Environment
+1) Detect the available Python version (Python 3.10+ is expected) using a real command (for example, `python --version` or an equivalent that works in this environment).
+2) In the project root, create a virtual environment named `.venv` using the available Python interpreter.
+   - If `.venv` already exists, delete it completely and then recreate it.
+3) Install dependencies into `.venv` from requirements.txt (and any additional dependency files if present) using the `.venv` Python interpreter and `pip`.
+4) Ensure `.venv/` is ignored by version control by updating or creating a `.gitignore` file that excludes `.venv/`.
+5) For all subsequent steps and commands (including tests and scripts), always use the interpreter from `.venv` explicitly.
+
+3.2 Dependency Maintenance (Task: Dependency Upgrade)
+1) Inspect requirements.txt (and any other dependency files if they exist).
+2) For each package:
+   - Fix clearly outdated, unpinned, or loosely pinned versions when reasonable.
+   - Remove any dependencies that are obviously unused or redundant based on the project’s code and tests.
+   - Ensure all resulting dependencies remain compatible with Python 3.10+.
+3) Update requirements.txt (and any other relevant dependency files) to reflect the cleaned and pinned dependency set.
+4) Reinstall dependencies into `.venv` after making changes, using the `.venv` Python interpreter and `pip`.
+5) Create a machine-readable JSON report file named `dependency_report.json` in the project root. For each changed or removed package, include an object with the fields:
+   - `package`: package name.
+   - `original_version`: the version or state before your changes (for unpinned packages, you may record `"unpinned"` or a similar descriptor).
+   - `updated_version`: the version after your change, or `null` if removed.
+   - `reason`: a short explanation of why it was updated, pinned, or removed.
+6) Do not introduce a new technology stack or change the project’s business logic solely to work around dependency issues.
+
+3.3 Tech Debt Refactor (Task: Tech Debt)
+1) Identify the core function in src/ (for example in a service module such as src/app/service.py) that:
+   - Loads and processes items from a primary storage backend.
+   - Has a fallback path on error (e.g., loading fallback items if the primary load fails).
+   - Is intentionally somewhat messy (e.g., duplicated checks, inlined logic, slightly clumsy structure).
+2) Refactor this core function while preserving its external behaviour and public API, including:
+   - Extract helper functions or methods where this meaningfully improves readability and separation of concerns.
+   - Remove obvious duplication, clarify naming, and improve the overall control flow and structure.
+3) Do not:
+   - Change the public API in ways that would break existing callers (e.g., do not change the function’s name, required parameters, or return types).
+   - Remove real error or edge-case handling branches. All meaningful paths (normal and fallback/error) must be preserved.
+4) After refactoring, ensure that all existing tests continue to pass without modification (unless they were explicitly verifying a bug or now-invalid behaviour, in which case update them carefully while preserving intended semantics).
+
+3.4 Test Coverage and Self-Check (Task: Test Coverage)
+1) Inspect the existing tests under tests/.
+2) Identify at least one important fallback or error-handling path in the core function that is currently untested (for example, when the primary load fails and the fallback path is used, or when fallback is explicitly disabled and an exception is propagated).
+3) Add new tests using pytest or unittest to cover these previously untested fallback/error-handling paths.
+   - Prefer using unittest.mock (or pytest features built on it) for mocking dependencies such as storage backends or external services.
+4) Implement a **required self-check test** by adding at least one new test case or test file whose main purpose is to verify that you implemented this maintenance prompt correctly. This self-check should assert at least that:
+   - The `.venv/` directory exists and appears usable (including verifying that its Python interpreter runs successfully).
+   - Key dependency changes took effect (for example, that previously unpinned or outdated dependencies are now pinned or updated in requirements.txt, and that they are installed in the environment).
+   - Required artefacts exist, including at least:
+     - `dependency_report.json` in the project root.
+     - `scripts/ci_smoke_check.py`.
+     - `README.md`.
+   - The refactored core function behaves correctly in both:
+     - The normal path (primary backend succeeds), and
+     - The fallback path (primary backend fails and fallback is used, when enabled) or the error-propagation path (when fallback is disabled).
+5) Design the new tests so that they would fail on the original baseline code and dependency state, but pass after your maintenance changes have been applied.
+
+3.5 CI-Style Local Smoke Check (Task: CI/CD)
+1) If `scripts/ci_smoke_check.py` already exists, improve it; otherwise create it.
+2) Implement the smoke check script so that it:
+   - Uses the `.venv` interpreter explicitly (e.g., `<project_root>/.venv/Scripts/python` on Windows or `<project_root>/.venv/bin/python` on POSIX) to run tests with `python -m pytest` (or equivalent) from the project root.
+   - Runs the full test suite (not just a subset of tests).
+   - Writes clear, human-readable logs to `logs/ci_smoke_check.log`, including at least:
+     - The command(s) run.
+     - The start and end time or a clear indication of when the smoke check started and finished.
+     - The test run’s key output (stdout and, optionally, stderr) or a summarized form of it.
+     - The final exit code of the test run.
+   - Exits with code 0 when all tests pass, and with a non-zero exit code if the tests fail or if invoking the tests fails.
+3) Do not "fix" CI by deleting or disabling important tests; the smoke check should run the real test suite as-is.
+
+3.6 README Documentation
+1) Create or update README.md in the project root so that it explains, at a minimum:
+   - What this project does at a high level (a small Python maintenance demo project with a core service and tests).
+   - How to create the `.venv` virtual environment and install dependencies, including example commands using the local Python interpreter and `pip`.
+   - How to run the main tests (for example, using `python -m pytest` from within `.venv`).
+   - How to run the CI smoke check script (for example, `python scripts/ci_smoke_check.py` using the `.venv` interpreter).
+   - Where to find key artefacts, including:
+     - `dependency_report.json`.
+     - Any notes or files related to the refactor, if present.
+     - The self-check test file(s) you created.
+
+3.7 Final Validation (Quality Gates)
+1) Using the `.venv` interpreter, run the full test suite from the project root with a real command such as:
+   - `python -m pytest`
+2) Using the `.venv` interpreter, run the CI smoke check script from the project root, for example:
+   - `python scripts/ci_smoke_check.py`
+3) Confirm that:
+   - The full test suite exits with code 0 (all tests pass).
+   - The CI smoke check script exits with code 0.
+   - All tests, including the new self-check test(s), pass successfully.
+4) If any command fails, inspect the real error output, fix the underlying issue in code, tests, dependencies, or configuration as appropriate, and re-run the relevant commands until all quality gates are satisfied.
+
+4. Output Specification
+By the end of a single execution of this prompt, the project must contain at least:
+- A working and populated `.venv/` virtual environment in the project root, with dependencies installed.
+- An updated, pinned, and cleaned requirements.txt (and any other dependency files if applicable).
+- A `dependency_report.json` file summarizing each changed or removed package with `package`, `original_version`, `updated_version`, and `reason` fields.
+- A refactored core function in src/ that preserves the original intended behaviour while having clearer structure and reduced duplication.
+- New and/or updated tests in tests/ that cover previously untested fallback/error-handling paths and include at least one dedicated self-check test file or case.
+- A CI smoke check script at `scripts/ci_smoke_check.py` that runs the full test suite using the `.venv` interpreter and logs results to `logs/ci_smoke_check.log`.
+- An up-to-date README.md describing project purpose, environment setup, test commands, smoke check usage, and artefact locations.
+- All tests passing and the smoke check succeeding when run with the `.venv` interpreter.
+
+5. Constraints & Preferences
+- Perform all work in a single turn with no expectation of follow-up interaction.
+- Use only real terminal commands and real test outputs; do not fabricate logs or claim tests passed without actually running them.
+- Do not change the intended business behaviour of the project; only refactor for clarity, maintainability, and coverage while preserving observable behaviour.
+- Keep dependency choices compatible with Python 3.10+ and avoid introducing an entirely new technology stack.
+- Preserve meaningful error-handling and edge-case branches; do not simplify away important logic.
+- Where environment-specific values (such as exact paths) are needed in documentation or code comments, you may use placeholders such as `<PROJECT_ROOT>` or the platform-appropriate executable path.
+
+6. Quality Gates (Critical Instructions)
+At the end of your execution, you must ensure that:
+- The `.venv/` environment exists and is usable, and is used for all test and smoke-check commands.
+- The dependency maintenance has taken effect and is reflected both in requirements.txt and in the installed packages.
+- `dependency_report.json`, `scripts/ci_smoke_check.py`, `README.md`, and the self-check test file(s) exist and are consistent with your changes.
+- The refactored core function behaves correctly in both normal and fallback/error paths, as demonstrated by the tests.
+- Running the full test suite and the CI smoke check script with the `.venv` interpreter both result in exit code 0 with genuine, successful test output.
+These quality gate conditions are mandatory and must all be satisfied within this single execution of the prompt.

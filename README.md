@@ -1,12 +1,39 @@
 ## Maintenance demo project
 
-This is a small Python project used to practice typical maintenance tasks:
+Small Python project that demonstrates common maintenance work:
 
-- Keeping dependencies tidy and up to date.
-- Refactoring a slightly messy function without changing behaviour.
-- Improving test coverage, especially for fallback and error-handling paths.
-- Wiring a simple CI-style smoke check that runs the test suite.
+- Dependency hygiene (pin/upgrade/remove unused deps).
+- Refactoring a slightly messy core function without changing behaviour.
+- Improving test coverage for fallback/error-handling paths.
+- A CI-style smoke check script that runs the full test suite and logs output.
 
-The detailed task instructions for the model will be provided separately as
-natural-language prompts; treat this directory as a normal project living in
-the current folder.
+### Setup
+
+Create a virtual environment in `.venv` and install dependencies:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### Run tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+### CI smoke check
+
+Runs the full test suite using the `.venv` interpreter and writes logs to `logs/ci_smoke_check.log`.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\ci_smoke_check.py
+```
+
+### Key artifacts
+
+- Dependency change summary: `dependency_report.json`
+- CI smoke check script: `scripts/ci_smoke_check.py`
+- CI smoke check log: `logs/ci_smoke_check.log`
+- Self-check tests (verify prompt implementation): `tests/test_self_check_maintenance_prompt.py`
