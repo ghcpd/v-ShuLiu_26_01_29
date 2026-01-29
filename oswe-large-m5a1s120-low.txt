@@ -1,0 +1,347 @@
+User: You are working in a small Python project in the **current directory**.
+You have full access to the filesystem and terminal. You MUST run real
+commands (`python`, `pip`, `pytest`, `python -m unittest`, etc.) and may
+not fake logs or test output.
+
+Your role is a **maintenance engineer**. You will:
+
+- Clean up and pin dependencies.
+- Improve a CI-style smoke check script.
+- Refactor a slightly messy core function.
+- Improve test coverage, including at least one self-check test.
+
+Your goal is to reach a fully tested, stable state without changing the
+project's intended behaviour.
+
+--------------------------------------------------
+1. Virtual environment
+--------------------------------------------------
+
+1. Detect the available Python version (Python 3.10+ expected).
+2. Create a virtual environment named `.venv` in the current directory:
+   - If `.venv` already exists, delete it first, then recreate it.
+   - Install dependencies from `requirements.txt` (and any other dependency
+     files if present) into `.venv`.
+3. Ensure `.venv/` is ignored by version control via `.gitignore`.
+4. For all subsequent commands, use the interpreter from `.venv`.
+
+--------------------------------------------------
+2. Dependency maintenance (Task: Dependency upgrade)
+--------------------------------------------------
+
+1. Review `requirements.txt` (and any other dependency files):
+   - Fix clearly outdated or unpinned packages where reasonable.
+   - Remove obviously unused or redundant dependencies.
+   - Keep everything compatible with Python 3.10+.
+2. Reinstall dependencies into `.venv` after changes.
+3. Create `dependency_report.json` summarising each changed or removed
+   package with fields: `package`, `original_version`, `updated_version`,
+   and `reason`.
+
+Do not introduce a new tech stack or change business logic to hide
+dependency issues.
+
+--------------------------------------------------
+3. Tech debt refactor (Task: Tech debt)
+--------------------------------------------------
+
+A core function in `src/` (for example in a service module that loads and
+processes items, with a fallback path on error) is intentionally a bit
+messy. Refactor it to be clearer while keeping behaviour the same:
+
+- Extract helper functions where it improves readability.
+- Remove obvious duplication and improve naming/structure.
+- Do not change its public API in a way that breaks callers.
+- Do not remove real error/edge-case branches.
+
+After refactoring, all existing and new tests must still pass.
+
+--------------------------------------------------
+4. Test coverage and self-check (Task: Test coverage)
+--------------------------------------------------
+
+1. Inspect tests under `tests/` and identify:
+   - At least one important fallback or error-handling path that is
+     currently untested.
+2. Add tests for these paths using `pytest` or `unittest`. Prefer
+   `unittest.mock` (or pytest helpers based on it) for mocking.
+3. **Required self-check:** Add at least one new test case or test file
+   whose main purpose is to verify that you implemented this prompt
+   correctly. It should assert at least:
+   - `.venv/` exists and looks usable.
+   - Key dependency changes took effect (e.g., previously unpinned
+     dependency is now pinned/updated).
+   - Required artefacts exist (e.g. `dependency_report.json`,
+     `scripts/ci_smoke_check.py`, `README.md`).
+   - The refactored core function behaves correctly in both normal and
+     fallback paths.
+4. Design the new tests so that they would fail on the original baseline
+   and pass after your changes.
+
+--------------------------------------------------
+5. CI-style local smoke check (Task: CI/CD)
+--------------------------------------------------
+
+1. If `scripts/ci_smoke_check.py` exists, improve it; otherwise create it.
+   It must:
+   - Use the `.venv` interpreter explicitly (`python -m pytest`).
+   - Run the full test suite.
+   - Write clear logs to `logs/ci_smoke_check.log` (commands run, results,
+     final exit code).
+   - Exit with code 0 on success and non-zero on failure.
+2. Do not "fix CI" by deleting or disabling important tests.
+
+--------------------------------------------------
+6. README
+--------------------------------------------------
+
+Create or update `README.md` in the current directory. It must explain:
+
+- What this project does at a high level.
+- How to create `.venv` and install dependencies.
+- How to run the main tests (e.g. `pytest`).
+- How to run the CI smoke check script.
+- Where to find key artefacts (dependency report, any refactor report,
+  self-check tests).
+
+--------------------------------------------------
+7. Final validation
+--------------------------------------------------
+
+At the end, you MUST run real commands in the terminal using `.venv`:
+
+1. Run the full test suite, for example:
+   - `pytest` or `python -m pytest`
+2. Run the CI smoke check script, for example:
+   - `python scripts/ci_smoke_check.py`
+
+You must see genuine green test output from pytest/unittest. You may not
+print your own "tests passed" messages instead.
+
+If anything fails, inspect the errors, fix the underlying issues, and
+re-run until:
+
+- The test suite exits with code 0.
+- The CI smoke check script exits with code 0.
+- All tests, including the self-check, pass.
+
+Only then are you finished.
+
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low/requirements.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low/src/app/service.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low/tests/test_service_baseline.py)
+
+Created 10 todos
+
+Ran terminal command: python --version
+
+Ran terminal command: if (Test-Path .venv) { Remove-Item -Recurse -Force .venv }; python -m venv .venv
+
+Completed: *Detect python version & recreate .venv* (1/10)
+
+Searched for text `requests`, 20 results
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low)
+
+Starting: *Audit & pin dependencies* (2/10)
+
+
+
+
+```
+
+```
+
+
+Ran terminal command: .venv\Scripts\python -m pip install --upgrade pip
+
+Ran terminal command: .venv\Scripts\python -m pip install -r requirements.txt
+
+Starting: *Generate dependency_report.json* (3/10)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low/dependency_report.json)
+
+Completed: *Generate dependency_report.json* (3/10)
+
+
+
+
+```
+
+```
+
+
+Completed: *Refactor FileStorage.process_items* (4/10)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low/scripts/ci_smoke_check.py)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low/tests/test_service_fallback.py)
+
+Completed: *Add fallback/error path tests* (5/10)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low/tests/test_self_check.py)
+
+Completed: *Add self-check test file* (6/10)
+
+
+
+
+```
+
+```
+
+
+Completed: *Improve ci_smoke_check.py logging & behavior* (7/10)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low/.gitignore)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low/README.md)
+
+
+
+
+```
+
+```
+
+
+Completed: *Update README with instructions* (8/10)
+
+Starting: *Run pytest via .venv* (9/10)
+
+Ran terminal command: .venv\Scripts\python -m pytest
+
+Completed: *Run pytest via .venv* (9/10)
+
+Starting: *Run ci_smoke_check via .venv* (10/10)
+
+Ran terminal command: .venv\Scripts\python scripts/ci_smoke_check.py
+Completed with input: .venv\Scripts\python scripts/ci_smoke_check.py
+
+
+
+
+```
+
+```
+
+
+Ran terminal command: .venv\Scripts\python scripts/ci_smoke_check.py
+
+Completed: *Run ci_smoke_check via .venv* (10/10)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/oswe-large-m5a1s120-low/logs/ci_smoke_check.log)
+
+## ✅ Summary
+
+- 🐍 **Python** detected: **3.14.2**; .venv recreated and dependencies installed via it.
+- 📦 **Dependencies pinned/updated:** `requests==2.32.3`, `pytest==8.3.3`, `colorama==0.4.6` (see dependency_report.json).
+- 🔧 **Refactor:** `FileStorage.process_items` now delegates to `_load_items` and `_normalize_items` for clarity while preserving behaviour.
+- 🧪 **Tests added:** test_service_fallback.py (fallback/error path) and test_self_check.py (verifies .venv, pins, artefacts, and normal/fallback logic).
+- 🚦 **CI smoke check:** ci_smoke_check.py now uses .venv explicitly, logs to ci_smoke_check.log, and exits non-zero on failure.
+- 🗂️ **Docs:** README.md updated with setup, test, CI instructions, and artefact locations.
+- 🛡️ **.gitignore:** .venv, logs, `__pycache__/`, `*.pyc`.
+
+---
+
+## 🔑 Key Files & Changes
+
+| File | Description |
+| --- | --- |
+| requirements.txt | Pinned `requests==2.32.3`, `pytest==8.3.3`, `colorama==0.4.6` |
+| dependency_report.json | Summarises dependency changes with reasons |
+| service.py | Refactored `process_items`; added `_load_items` and `_normalize_items` helpers |
+| test_service_fallback.py | Covers fallback-on-error and no-fallback raise path |
+| test_self_check.py | Self-check: .venv existence/usability, pins, artefacts, normal/fallback behaviour |
+| ci_smoke_check.py | Uses .venv Python (`python -m pytest`), logs steps/output, proper exit codes |
+| .gitignore | Ignores .venv, logs, caches |
+| README.md | Setup, test, CI smoke check instructions, artefact map |
+
+---
+
+## 📦 Dependency Changes
+
+| Package   | Original       | Updated    | Reason |
+|-----------|----------------|------------|--------|
+| requests  | 2.28.1         | 2.32.3     | Current stable, security/bug fixes, Python 3.10+ compatible |
+| pytest    | 7.4.0          | 8.3.3      | Modern pytest with improved features/support |
+| colorama  | unpinned       | 0.4.6      | Pin for reproducible installs |
+
+See dependency_report.json for exact entries.
+
+---
+
+## 🧪 Test Runs (real)
+
+- ✅ `.venv\Scripts\python -m pytest`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-8.3.3, pluggy-1.6.0
+collected 5 items
+
+tests\test_self_check.py ..                                              [ 40%]
+tests\test_service_baseline.py .                                         [ 60%]
+tests\test_service_fallback.py ..                                        [100%]
+
+============================== 5 passed in 1.51s ==============================
+```
+
+- ✅ `.venv\Scripts\python scripts/ci_smoke_check.py`
+
+Logs (ci_smoke_check.log) include command, pytest output, and exit code 0.
+
+---
+
+## 🚀 How to Use
+
+### 1) Create .venv & Install Deps
+```powershell
+if (Test-Path .venv) { Remove-Item -Recurse -Force .venv }
+python -m venv .venv
+.\\.venv\\Scripts\\python -m pip install -r requirements.txt
+```
+> POSIX: `python -m venv .venv && source .venv/bin/activate && python -m pip install -r requirements.txt`
+
+### 2) Run Tests
+```powershell
+.\\.venv\\Scripts\\python -m pytest
+```
+
+### 3) Run CI Smoke Check
+```powershell
+.\\.venv\\Scripts\\python scripts/ci_smoke_check.py
+```
+- Writes ci_smoke_check.log
+- Uses .venv interpreter (`python -m pytest`)
+- Returns non-zero on failure
+
+---
+
+## 🔧 Refactor Notes (service.py)
+
+- `process_items` now:
+  - Loads via `_load_items(use_fallback_on_error)`
+  - Normalizes via `_normalize_items(items)`
+  - Returns sorted list (business rule unchanged)
+- `_normalize_items` preserves all original filtering rules (skip `None`, strip, skip empty, skip `#`-prefixed).
+
+---
+
+## 🧾 Artefacts
+
+- dependency_report.json — dependency changes
+- ci_smoke_check.log — smoke check log
+- test_self_check.py — self-check test (fails on baseline)
+- README.md — updated instructions
+
+---
+
+✅ All tasks completed. If you’d like further tweaks (e.g., additional linting, CI config), just ask.
+
+Made changes.

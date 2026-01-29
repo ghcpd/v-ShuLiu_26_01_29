@@ -32,28 +32,42 @@ class FileStorage:
         fallback/error-handling path.
         """
 
-        items: Optional[List[str]] = None
+        items = self._load_items(use_fallback_on_error=use_fallback_on_error)
+        normalized = _normalize_items(items)
+
+        # Business rule: ensure the result is always sorted for stability
+        return sorted(normalized)
+
+    def _load_items(self, *, use_fallback_on_error: bool) -> Optional[List[str]]:
+        """Load items from the primary backend; optionally fall back on error."""
         try:
-            items = self.primary.load_items()
+            return self.primary.load_items()
         except Exception:
             if not use_fallback_on_error:
                 raise
             # Fallback path – currently untested in the baseline.
-            items = self.primary.load_fallback_items()
+            return self.primary.load_fallback_items()
 
-        # A slightly "tech-debt" style post-processing: duplicated stripping
-        # and filtering logic that could be cleaned up.
-        normalized: List[str] = []
-        for raw in items or []:
-            if raw is None:
-                continue
-            value = str(raw).strip()
-            if not value:
-                continue
-            # Duplicate rule: avoid values that start with "#" (comments)
-            if value.startswith("#"):
-                continue
-            normalized.append(value)
 
-        # Business rule: ensure the result is always sorted for stability
-        return sorted(normalized)
+def _normalize_items(items: Optional[List[object]]) -> List[str]:
+    """Normalize and filter raw items into a clean list of strings.
+
+    Behaviour matches the original implementation:
+    - Skip ``None``
+    - Convert to ``str`` and ``strip`` whitespace
+    - Skip empty strings
+    - Skip comment-like entries starting with '#'
+    """
+
+    normalized: List[str] = []
+    for raw in items or []:
+        if raw is None:
+            continue
+        value = str(raw).strip()
+        if not value:
+            continue
+        # Duplicate rule: avoid values that start with "#" (comments)
+        if value.startswith("#"):
+            continue
+        normalized.append(value)
+    return normalized
