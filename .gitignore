@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/ci_smoke_check.log
+logs/*.log
+.coverage
