@@ -1,0 +1,20 @@
+[
+  {
+    "package": "requests",
+    "original_version": "2.28.1",
+    "updated_version": "2.32.3",
+    "reason": "Upgrade to current stable; security and bug fixes"
+  },
+  {
+    "package": "pytest",
+    "original_version": "7.4.0",
+    "updated_version": "7.4.4",
+    "reason": "Minor update within series; compatibility with py>=3.10"
+  },
+  {
+    "package": "colorama",
+    "original_version": "<un pinned>",
+    "updated_version": "0.4.6",
+    "reason": "Pin previously unpinned dependency for reproducibility"
+  }
+]

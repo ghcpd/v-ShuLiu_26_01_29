@@ -27,22 +27,23 @@ class FileStorage:
         """Load items from the primary backend and apply simple processing.
 
         If ``use_fallback_on_error`` is True and the primary backend raises
-        an exception, a fallback path is used instead. The baseline tests only
-        cover the normal path; your future tests should also cover the
-        fallback/error-handling path.
+        an exception, a fallback path is used instead.
         """
 
-        items: Optional[List[str]] = None
+        items = self._load_items_with_optional_fallback(use_fallback_on_error)
+        return self._normalize_and_sort(items)
+
+    def _load_items_with_optional_fallback(self, use_fallback_on_error: bool) -> Optional[List[str]]:
         try:
-            items = self.primary.load_items()
+            return self.primary.load_items()
         except Exception:
             if not use_fallback_on_error:
                 raise
             # Fallback path – currently untested in the baseline.
-            items = self.primary.load_fallback_items()
+            return self.primary.load_fallback_items()
 
-        # A slightly "tech-debt" style post-processing: duplicated stripping
-        # and filtering logic that could be cleaned up.
+    @staticmethod
+    def _normalize_and_sort(items: Optional[List[str]]) -> List[str]:
         normalized: List[str] = []
         for raw in items or []:
             if raw is None:
