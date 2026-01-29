@@ -25,23 +25,40 @@ def main() -> int:
     log_file = logs_dir / "ci_smoke_check.log"
 
     with log_file.open("w", encoding="utf-8") as fh:
-        fh.write("Running basic CI smoke check...\n")
-        fh.flush()
-
-        try:
-            # NOTE: Baseline uses whatever `pytest` is on PATH.
-            # The improved version should call the `.venv` Python explicitly.
-            proc = subprocess.run([
-                "pytest",
-            ], cwd=str(project_root))
-        except Exception as exc:  # pragma: no cover - very defensive
-            fh.write(f"ERROR while invoking pytest: {exc}\n")
+        def log(msg: str) -> None:
+            fh.write(msg + "\n")
             fh.flush()
+            print(msg)
+
+        log("Running CI smoke check...")
+
+        # Resolve the virtualenv python
+        venv_bin = project_root / ".venv" / ("Scripts" if sys.platform.startswith("win") else "bin")
+        candidates = [
+            venv_bin / "python",
+            venv_bin / "python.exe",
+        ]
+        venv_python = next((c for c in candidates if c.exists()), None)
+        if venv_python is None:
+            log(f"ERROR: Expected virtualenv Python at one of {candidates} but none were found")
             return 1
 
-        fh.write(f"pytest exited with code {proc.returncode}\n")
-        fh.flush()
+        cmd = [str(venv_python), "-m", "pytest"]
+        log(f"Executing: {' '.join(cmd)} (cwd={project_root})")
 
+        try:
+            proc = subprocess.run(
+                cmd,
+                cwd=str(project_root),
+                stdout=fh,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+        except Exception as exc:  # pragma: no cover - very defensive
+            log(f"ERROR while invoking pytest: {exc}")
+            return 1
+
+        log(f"pytest exited with code {proc.returncode}")
         return proc.returncode
 
 
