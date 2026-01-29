@@ -23,23 +23,41 @@ def main() -> int:
     logs_dir = project_root / "logs"
     logs_dir.mkdir(parents=True, exist_ok=True)
     log_file = logs_dir / "ci_smoke_check.log"
+    python_exe = project_root / ".venv" / "Scripts" / "python.exe"
 
     with log_file.open("w", encoding="utf-8") as fh:
-        fh.write("Running basic CI smoke check...\n")
+        fh.write("Running CI smoke check...\n")
+        fh.write(f"Project root: {project_root}\n")
         fh.flush()
 
-        try:
-            # NOTE: Baseline uses whatever `pytest` is on PATH.
-            # The improved version should call the `.venv` Python explicitly.
-            proc = subprocess.run([
-                "pytest",
-            ], cwd=str(project_root))
-        except Exception as exc:  # pragma: no cover - very defensive
-            fh.write(f"ERROR while invoking pytest: {exc}\n")
+        if not python_exe.exists():
+            fh.write(f"ERROR: Expected virtualenv interpreter not found: {python_exe}\n")
+            fh.write("Exit code: 1\n")
             fh.flush()
             return 1
 
-        fh.write(f"pytest exited with code {proc.returncode}\n")
+        command = [str(python_exe), "-m", "pytest"]
+        fh.write(f"Command: {' '.join(command)}\n")
+        fh.flush()
+
+        try:
+            proc = subprocess.run(
+                command,
+                cwd=str(project_root),
+                capture_output=True,
+                text=True,
+            )
+        except Exception as exc:  # pragma: no cover - very defensive
+            fh.write(f"ERROR while invoking pytest: {exc}\n")
+            fh.write("Exit code: 1\n")
+            fh.flush()
+            return 1
+
+        fh.write("--- pytest stdout ---\n")
+        fh.write(proc.stdout or "(no stdout)\n")
+        fh.write("--- pytest stderr ---\n")
+        fh.write(proc.stderr or "(no stderr)\n")
+        fh.write(f"Exit code: {proc.returncode}\n")
         fh.flush()
 
         return proc.returncode
