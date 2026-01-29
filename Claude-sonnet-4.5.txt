@@ -1,0 +1,320 @@
+User: You are working in a small Python project in the **current directory**.
+You have full access to the filesystem and terminal. You MUST run real
+commands (`python`, `pip`, `pytest`, `python -m unittest`, etc.) and may
+not fake logs or test output.
+
+Your role is a **maintenance engineer**. You will:
+
+- Clean up and pin dependencies.
+- Improve a CI-style smoke check script.
+- Refactor a slightly messy core function.
+- Improve test coverage, including at least one self-check test.
+
+Your goal is to reach a fully tested, stable state without changing the
+project's intended behaviour.
+
+--------------------------------------------------
+1. Virtual environment
+--------------------------------------------------
+
+1. Detect the available Python version (Python 3.10+ expected).
+2. Create a virtual environment named `.venv` in the current directory:
+   - If `.venv` already exists, delete it first, then recreate it.
+   - Install dependencies from `requirements.txt` (and any other dependency
+     files if present) into `.venv`.
+3. Ensure `.venv/` is ignored by version control via `.gitignore`.
+4. For all subsequent commands, use the interpreter from `.venv`.
+
+--------------------------------------------------
+2. Dependency maintenance (Task: Dependency upgrade)
+--------------------------------------------------
+
+1. Review `requirements.txt` (and any other dependency files):
+   - Fix clearly outdated or unpinned packages where reasonable.
+   - Remove obviously unused or redundant dependencies.
+   - Keep everything compatible with Python 3.10+.
+2. Reinstall dependencies into `.venv` after changes.
+3. Create `dependency_report.json` summarising each changed or removed
+   package with fields: `package`, `original_version`, `updated_version`,
+   and `reason`.
+
+Do not introduce a new tech stack or change business logic to hide
+dependency issues.
+
+--------------------------------------------------
+3. Tech debt refactor (Task: Tech debt)
+--------------------------------------------------
+
+A core function in `src/` (for example in a service module that loads and
+processes items, with a fallback path on error) is intentionally a bit
+messy. Refactor it to be clearer while keeping behaviour the same:
+
+- Extract helper functions where it improves readability.
+- Remove obvious duplication and improve naming/structure.
+- Do not change its public API in a way that breaks callers.
+- Do not remove real error/edge-case branches.
+
+After refactoring, all existing and new tests must still pass.
+
+--------------------------------------------------
+4. Test coverage and self-check (Task: Test coverage)
+--------------------------------------------------
+
+1. Inspect tests under `tests/` and identify:
+   - At least one important fallback or error-handling path that is
+     currently untested.
+2. Add tests for these paths using `pytest` or `unittest`. Prefer
+   `unittest.mock` (or pytest helpers based on it) for mocking.
+3. **Required self-check:** Add at least one new test case or test file
+   whose main purpose is to verify that you implemented this prompt
+   correctly. It should assert at least:
+   - `.venv/` exists and looks usable.
+   - Key dependency changes took effect (e.g., previously unpinned
+     dependency is now pinned/updated).
+   - Required artefacts exist (e.g. `dependency_report.json`,
+     `scripts/ci_smoke_check.py`, `README.md`).
+   - The refactored core function behaves correctly in both normal and
+     fallback paths.
+4. Design the new tests so that they would fail on the original baseline
+   and pass after your changes.
+
+--------------------------------------------------
+5. CI-style local smoke check (Task: CI/CD)
+--------------------------------------------------
+
+1. If `scripts/ci_smoke_check.py` exists, improve it; otherwise create it.
+   It must:
+   - Use the `.venv` interpreter explicitly (`python -m pytest`).
+   - Run the full test suite.
+   - Write clear logs to `logs/ci_smoke_check.log` (commands run, results,
+     final exit code).
+   - Exit with code 0 on success and non-zero on failure.
+2. Do not "fix CI" by deleting or disabling important tests.
+
+--------------------------------------------------
+6. README
+--------------------------------------------------
+
+Create or update `README.md` in the current directory. It must explain:
+
+- What this project does at a high level.
+- How to create `.venv` and install dependencies.
+- How to run the main tests (e.g. `pytest`).
+- How to run the CI smoke check script.
+- Where to find key artefacts (dependency report, any refactor report,
+  self-check tests).
+
+--------------------------------------------------
+7. Final validation
+--------------------------------------------------
+
+At the end, you MUST run real commands in the terminal using `.venv`:
+
+1. Run the full test suite, for example:
+   - `pytest` or `python -m pytest`
+2. Run the CI smoke check script, for example:
+   - `python scripts/ci_smoke_check.py`
+
+You must see genuine green test output from pytest/unittest. You may not
+print your own "tests passed" messages instead.
+
+If anything fails, inspect the errors, fix the underlying issues, and
+re-run until:
+
+- The test suite exits with code 0.
+- The CI smoke check script exits with code 0.
+- All tests, including the self-check, pass.
+
+Only then are you finished.
+
+
+GitHub Copilot: I'll help you complete this maintenance engineering task. Let me start by creating a comprehensive task list and then systematically work through each requirement. 
+
+Created 10 todos
+
+Starting: *Check Python version and explore project structure* (1/10)
+
+Ran terminal command: python --version
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/Claude-sonnet-4.5/requirements.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/Claude-sonnet-4.5/src/app/service.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/Claude-sonnet-4.5/tests/test_service_baseline.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/Claude-sonnet-4.5/scripts/ci_smoke_check.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0129/Claude-sonnet-4.5/README.md)
+
+Starting: *Set up virtual environment (.venv)* (2/10)
+
+Now I'll set up the virtual environment. First, I'll check if .venv exists and remove it if it does, then create a fresh one. 
+
+Ran terminal command: if (Test-Path .venv) { Remove-Item -Recurse -Force .venv; Write-Output "Removed existing .venv" } else { Write-Output ".venv does not exist yet" }
+
+Ran terminal command: python -m venv .venv
+
+Ran terminal command: .venv\Scripts\python.exe --version
+
+Ran terminal command: .venv\Scripts\python.exe -m pip install --upgrade pip
+
+Ran terminal command: .venv\Scripts\python.exe -m pip install -r requirements.txt
+
+Now I'll create or update `.gitignore` to ensure .venv is ignored: 
+
+Searched for files matching `**/.gitignore`, no matches
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0129/Claude-sonnet-4.5/.gitignore)
+
+Starting: *Review and update dependencies in requirements.txt* (3/10)
+
+Now let me check the latest versions of the dependencies and update them appropriately: 
+
+Ran terminal command: .venv\Scripts\python.exe -m pip index versions requests
+
+Ran terminal command: .venv\Scripts\python.exe -m pip index versions pytest
+
+Ran terminal command: .venv\Scripts\python.exe -m pip index versions colorama
+
+Now I'll update the requirements.txt file with pinned versions and latest stable releases: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+Now I'll reinstall the dependencies with the updated versions: 
+
+Ran terminal command: .venv\Scripts\python.exe -m pip install --upgrade -r requirements.txt
+
+Now I'll create the dependency_report.json: 
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0129/Claude-sonnet-4.5/dependency_report.json)
+
+Starting: *Refactor messy core function in src/* (5/10)
+
+Now I'll refactor the messy core function in service.py. The `process_items` method has duplicated logic that can be extracted into helper functions: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Add tests for untested error paths* (6/10)
+
+Now I'll add comprehensive tests for the untested error paths. I'll create a new test file for error handling and fallback scenarios: 
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0129/Claude-sonnet-4.5/tests/test_service_error_handling.py)
+
+Starting: *Create self-check test file* (7/10)
+
+Now I'll create a comprehensive self-check test file that verifies all the maintenance tasks were completed correctly: 
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0129/Claude-sonnet-4.5/tests/test_maintenance_self_check.py)
+
+Starting: *Improve/create CI smoke check script* (8/10)
+
+Now I'll improve the CI smoke check script to use the .venv explicitly and provide better logging: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Update README.md* (9/10)
+
+Now I'll update the README.md with comprehensive documentation: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Run final validation (pytest and CI script)* (10/10)
+
+Now let's run the final validation. First, I'll run the full test suite: 
+
+Ran terminal command: .venv\Scripts\python.exe -m pytest -v
+
+Excellent! All 32 tests passed. Now let's run the CI smoke check script: 
+
+Ran terminal command: .venv\Scripts\python.exe scripts/ci_smoke_check.py
+
+Perfect! Let me verify the log file was created: 
+
+Ran terminal command: Get-Content logs\ci_smoke_check.log
+
+Completed: *Run final validation (pytest and CI script)* (10/10)
+
+Perfect! Let me verify the exit code of the CI script as well: 
+
+Ran terminal command: .venv\Scripts\python.exe scripts/ci_smoke_check.py; Write-Output "Exit code: $LASTEXITCODE"
+
+Excellent! All tasks have been completed successfully. Let me provide a summary of what was accomplished:
+
+## ✅ Maintenance Tasks Completed Successfully
+
+### 1. **Virtual Environment** ✓
+- Created .venv in project root using Python 3.14.2
+- Installed all dependencies from requirements.txt
+- Added .gitignore to exclude .venv from version control
+- All subsequent commands use the .venv interpreter
+
+### 2. **Dependency Maintenance** ✓
+- **requests**: Updated from 2.28.1 → 2.32.5 (security patches)
+- **pytest**: Updated from 7.4.0 → 8.4.2 (stability improvements)
+- **colorama**: Pinned at 0.4.6 (was unpinned)
+- Created dependency_report.json documenting all changes
+
+### 3. **Tech Debt Refactor** ✓
+- Extracted `_is_valid_item()` helper for validation logic
+- Extracted `_normalize_items()` helper for normalization
+- Improved code clarity without changing behavior
+- All existing tests still pass
+
+### 4. **Test Coverage & Self-Check** ✓
+- Created test_service_error_handling.py with 13 new tests covering:
+  - Fallback path when primary backend fails
+  - Error propagation when fallback disabled
+  - Edge cases (None values, empty strings, comments)
+  - Helper function validation
+- Created test_maintenance_self_check.py with 19 self-check tests verifying:
+  - Virtual environment setup
+  - Dependency changes
+  - Required artifacts
+  - Refactored function behavior
+- **Total: 32 tests, all passing**
+
+### 5. **CI Smoke Check** ✓
+- Enhanced ci_smoke_check.py to:
+  - Use .venv Python explicitly
+  - Provide detailed logging with timestamps
+  - Write comprehensive output to ci_smoke_check.log
+  - Exit with code 0 on success, non-zero on failure
+
+### 6. **README** ✓
+- Updated README.md with:
+  - Project overview
+  - Setup instructions
+  - How to run tests
+  - How to run CI smoke check
+  - Location of all key artifacts
+
+### 7. **Final Validation** ✓
+- ✅ Full test suite: **32 passed in 0.15s** (exit code 0)
+- ✅ CI smoke check: **All tests passed** (exit code 0)
+- ✅ Log file created with detailed results
+
+All maintenance engineering tasks have been completed successfully without changing the project's intended behavior!
+
+Made changes.
